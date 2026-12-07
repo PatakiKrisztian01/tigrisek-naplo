@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#9c341f"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="icon-512.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Budapesti Tigrisek – Edzői napló</title>
+<style>
+:root{--ink:#16130f;--paper:#f6f1e8;--paper2:#fffdf8;--line:#e4d9cb;--muted:#6e655c;--cinnabar:#9c341f;--cinnabar-soft:#f6e4dc;--sage:#1f6b45;--sage-soft:#e5f2ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:112.5%}
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink)}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+header{padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:1.1rem;font-weight:600}
+header p{margin:2px 0 0;font-size:.72rem;color:var(--muted)}
+main{flex:1;overflow-y:auto;padding:12px 14px 20px;-webkit-overflow-scrolling:touch}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper2);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:none;padding:9px 2px;font-size:.72rem;color:var(--muted)}
+nav button.active{color:var(--cinnabar);font-weight:600}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.card-h{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.88rem;font-weight:500;gap:6px;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);color:inherit;font:inherit}
+.row:last-child{border-bottom:0}
+.row:active{background:rgba(0,0,0,.05)}
+.check{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:none;font-size:17px;font-weight:700}
+.check.on{background:var(--sage);color:#fff}
+.check.off{background:var(--line);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 12px;border-radius:999px;border:none;font-size:.82rem;font-weight:500}
+.btn-primary{background:var(--cinnabar);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn-sm{padding:5px 10px;font-size:.76rem}
+.btn-sage{background:var(--sage-soft);color:var(--sage)}
+.muted{color:var(--muted);font-size:.78rem}
+.empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:.88rem}
+.toolbar{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.date-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.date-nav button{background:none;border:none;font-size:1.3rem;color:var(--cinnabar);padding:4px 10px;font-weight:600}
+.date-nav .center{text-align:center;flex:1}
+.date-nav .center strong{display:block;font-size:.95rem}
+.chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.chip{padding:4px 11px;border-radius:999px;font-size:.74rem;border:none;background:var(--line);color:var(--muted)}
+.chip.on{background:var(--ink);color:var(--paper)}
+.stat{font-weight:700;font-size:.95rem;min-width:24px;text-align:center}
+.stat.hi{color:var(--sage)}.stat.mid{color:var(--cinnabar)}.stat.lo{color:var(--muted)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:.9rem;margin-bottom:8px;color:var(--ink)}
+.form{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.form-actions .btn{flex:1;min-width:80px;padding:10px;border-radius:10px}
+label{display:block;font-size:.72rem;color:var(--muted);margin-bottom:2px}
+.belt{display:inline-flex;gap:2px;vertical-align:middle}
+.belt span{width:9px;height:9px;border-radius:2px;border:1px solid rgba(0,0,0,.12)}
+.belt-w{background:#f5f5f5}.belt-y{background:#f5d76e}.belt-g{background:#27ae60}.belt-b{background:#2980b9}.belt-r{background:#c0392b}.belt-k{background:#1a1a1a}
+.back{background:none;border:none;color:var(--cinnabar);font-size:.9rem;padding:0 0 8px;font-weight:500}
+h2{font-size:1rem;margin:0 0 4px}
+.section{margin-bottom:18px}
+.section h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--cinnabar-soft);color:var(--cinnabar);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.85rem;flex-shrink:0}
+.field{margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1 id="clubTitle">Budapesti Tigrisek SE</h1>
+  <p>Edzői napló</p>
+</header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-tab="today" class="active">✓ Jelenlét</button>
+  <button data-tab="stats">📊 Havi</button>
+  <button data-tab="fees">💰 Díj</button>
+  <button data-tab="roster">👥 Tagok</button>
+  <button data-tab="settings">⚙ Beáll.</button>
+</nav>
+</div>
+<script>
+/* ===== BELTS (low index = beginner) ===== */
+const BELTS=[
+{id:'w',name:'10. gup',hint:'fehér',parts:['belt-w'],order:0},
+{id:'wy',name:'9. gup',hint:'fehér-sárga',parts:['belt-w','belt-y'],order:1},
+{id:'y',name:'8. gup',hint:'sárga',parts:['belt-y'],order:2},
+{id:'yg',name:'7. gup',hint:'sárga-zöld',parts:['belt-y','belt-g'],order:3},
+{id:'g',name:'6. gup',hint:'zöld',parts:['belt-g'],order:4},
+{id:'gb',name:'5. gup',hint:'zöld-kék',parts:['belt-g','belt-b'],order:5},
+{id:'b',name:'4. gup',hint:'kék',parts:['belt-b'],order:6},
+{id:'br',name:'3. gup',hint:'kék-piros',parts:['belt-b','belt-r'],order:7},
+{id:'r',name:'2. gup',hint:'piros',parts:['belt-r'],order:8},
+{id:'rb',name:'1. gup',hint:'piros-fekete',parts:['belt-r','belt-k'],order:9},
+{id:'d1',name:'1. dan',hint:'fekete',parts:['belt-k'],order:10},
+{id:'d2',name:'2. dan',hint:'fekete',parts:['belt-k'],order:11},
+{id:'d3',name:'3. dan',hint:'fekete',parts:['belt-k'],order:12},
+{id:'d4',name:'4. dan',hint:'fekete',parts:['belt-k'],order:13},
+{id:'d6',name:'6. dan',hint:'fekete',parts:['belt-k'],order:15},
+];
+const beltOrder=id=>{const b=BELTS.find(x=>x.id===id);return b?b.order:0};
+const GROUPS=[
+{id:'ovis',label:'Ovis'},
+{id:'gyerek',label:'Gyerek'},
+{id:'ifi',label:'Ifjúsági'},
+{id:'felnott',label:'Felnőtt'},
+{id:'verseny',label:'Versenyző'},
+{id:'kickbox',label:'Kick-box'},
+];
+const WEEKDAYS=['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'];
+const MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
+function beltById(id){return BELTS.find(b=>b.id===id)||BELTS[0]}
+function groupLabel(id){return GROUPS.find(g=>g.id===id)?.label||id||'—'}
+function todayISO(){return new Date().toISOString().slice(0,10)}
+function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function beltHtml(id){const b=beltById(id);return '<span class="belt">'+b.parts.map(p=>'<span class="'+p+'"></span>').join('')+'</span>'}
+function longDate(iso){const d=new Date(iso+'T12:00:00');return WEEKDAYS[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate()+'.'}
+function nextBelt(id){const i=BELTS.findIndex(b=>b.id===id);return i>=0&&i<BELTS.length-1?BELTS[i+1].id:null}
+
+/* ===== DEFAULT WEEKLY SCHEDULE (editable) ===== */
+function defaultSlots(){
+  return [
+    {id:'h1',weekday:1,time:'18:00',title:'Hétfő – mindenkinek',groups:[],beltFrom:'',beltTo:''},
+    {id:'k1',weekday:2,time:'16:30',title:'Ovis',groups:['ovis'],beltFrom:'',beltTo:''},
+    {id:'k2',weekday:2,time:'18:00',title:'Kick-box forma',groups:['kickbox'],beltFrom:'',beltTo:''},
+    {id:'sze1',weekday:3,time:'16:30',title:'9–7. gup',groups:[],beltFrom:'wy',beltTo:'yg'},
+    {id:'sze2',weekday:3,time:'18:00',title:'6. gup – 1. gup',groups:[],beltFrom:'g',beltTo:'rb'},
+    {id:'cs1',weekday:4,time:'16:30',title:'Ovis',groups:['ovis'],beltFrom:'',beltTo:''},
+    {id:'p1',weekday:5,time:'16:30',title:'Kezdők / fehér',groups:[],beltFrom:'w',beltTo:'w'},
+    {id:'p2',weekday:5,time:'18:00',title:'Fekete övesek',groups:[],beltFrom:'d1',beltTo:'d6'},
+  ];
+}
+
+const S={
+  data:null,
+  load(){
+    try{this.data=JSON.parse(localStorage.getItem('tigrisek-v3'))||this.seed()}
+    catch{this.data=this.seed()}
+    if(!this.data.slots||!this.data.slots.length) this.data.slots=defaultSlots();
+    ensureSlots();
+    this.data.payments=this.data.payments||[];this.data.del=this.data.del||{members:[],payments:[]};this.data.delChecks=this.data.delChecks||[];
+  },
+  save(){localStorage.setItem('tigrisek-v3',JSON.stringify(this.data));if(typeof syncSoon==='function')syncSoon()},
+  seed(){return{clubName:'Budapesti Tigrisek SE',members:[],slots:defaultSlots(),extras:[],checks:[],payments:[],del:{members:[],payments:[]},delChecks:[]}},
+  uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3)}
+};
+S.load();
+
+let tab='today', viewDate=todayISO(), statsY=new Date().getFullYear(), statsM=new Date().getMonth()+1;
+let mFilter='active', mQuery='', screen=null, editId=null, editSlotId=null;
+
+function sessionsOn(date){
+  const wd=new Date(date+'T12:00:00').getDay();
+  const reg=S.data.slots.filter(s=>s.weekday===wd).map(s=>({...s,extra:false}));
+  const ext=S.data.extras.filter(e=>e.date===date).map(e=>({...e,extra:true,groups:e.groups||[],beltFrom:e.beltFrom||'',beltTo:e.beltTo||''}));
+  return [...reg,...ext].sort((a,b)=>a.time.localeCompare(b.time));
+}
+function memberMatchesSession(m,sess){
+  if(!m.active) return false;
+  if(sess.groups&&sess.groups.length&&!sess.groups.includes(m.group)) return false;
+  if(sess.beltFrom||sess.beltTo){
+    const o=beltOrder(m.belt);
+    const from=sess.beltFrom?beltOrder(sess.beltFrom):0;
+    const to=sess.beltTo?beltOrder(sess.beltTo):99;
+    if(o<from||o>to) return false;
+  }
+  return true;
+}
+function isChecked(date,slotId,memberId){
+  return S.data.checks.some(c=>c.date===date&&c.slotId===slotId&&c.memberId===memberId);
+}
+function countMonth(memberId,y,m){
+  return S.data.checks.filter(c=>{
+    if(c.memberId!==memberId) return false;
+    const [yy,mm]=c.date.split('-').map(Number);
+    return yy===y&&mm===m;
+  }).length;
+}
+
+function render(){
+  document.getElementById('clubTitle').textContent=S.data.clubName||'Tigrisek';
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab&&!screen));
+  if(screen==='member') return renderMemberEdit();
+  if(screen==='slot') return renderSlotEdit();
+  if(screen==='pay') return renderPay();
+  if(screen==='guest') return renderGuest();
+  if(tab==='today') renderToday();
+  else if(tab==='stats') renderStats();
+  else if(tab==='fees') renderFees();
+  else if(tab==='roster') renderRoster();
+  else renderSettings();
+}
+
+/* ===== JELENLÉT ===== */
+function renderToday(){
+  const sessions=sessionsOn(viewDate);
+  const isToday=viewDate===todayISO();
+  let h='<div class="date-nav"><button onclick="viewDate=addDays(viewDate,-1);render()">‹</button><div class="center"><strong>'+(isToday?'Ma':longDate(viewDate))+'</strong><span class="muted">'+viewDate+'</span></div><button onclick="viewDate=addDays(viewDate,1);render()">›</button></div>';
+  h+='<div class="toolbar"><button class="btn btn-sm btn-outline" onclick="viewDate=todayISO();render()">Ma</button><button class="btn btn-sm btn-primary" onclick="addExtra()">+ Extra</button></div>';
+
+  if(!sessions.length) h+='<div class="empty">Ezen a napon nincs edzés.<br>Állítsd a heti rendet a Beállításokban.</div>';
+
+  sessions.forEach(sess=>{
+    const list=S.data.members.filter(m=>memberMatchesSession(m,sess)||isChecked(viewDate,sess.id,m.id)).sort((a,b)=>a.name.localeCompare(b.name,'hu'));
+    const cnt=list.filter(m=>isChecked(viewDate,sess.id,m.id)).length;
+    h+='<div class="card"><div class="card-h"><span>'+sess.title+' <span class="muted">'+sess.time+(sess.extra?' · extra':'')+'</span></span><span class="muted">'+cnt+'/'+list.length+'</span> <button class="btn btn-sm btn-sage" onclick="markAll(\''+viewDate+'\',\''+sess.id+'\')">Mind</button> <button class="btn btn-sm btn-outline" onclick="openGuest(\''+viewDate+'\',\''+sess.id+'\')">+ Más tag</button></div>';
+    if(!list.length) h+='<p class="muted" style="padding:14px;text-align:center;margin:0">Nincs illeszkedő tag (csoport/öv szűrő)</p>';
+    else list.forEach(m=>{
+      const on=isChecked(viewDate,sess.id,m.id);
+      const mc=countMonth(m.id,statsY,statsM),gst=!memberMatchesSession(m,sess);
+      h+='<button class="row" onclick="toggleCheck(\''+viewDate+'\',\''+sess.id+'\',\''+m.id+'\')"><span class="check '+(on?'on':'off')+'">'+(on?'✓':'')+'</span><div style="flex:1;min-width:0"><div style="font-weight:500">'+m.name+'</div><div class="muted">'+beltHtml(m.belt)+' '+beltById(m.belt).name+' · '+groupLabel(m.group)+(gst?' · engedéllyel':'')+'</div></div><span class="muted" style="font-size:.75rem">'+mc+'×</span></button>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('main').innerHTML=h;
+}
+function toggleCheck(date,slotId,memberId){
+  const i=S.data.checks.findIndex(c=>c.date===date&&c.slotId===slotId&&c.memberId===memberId);
+  const k=date+'|'+slotId+'|'+memberId;
+  if(i>=0){S.data.checks.splice(i,1);S.data.delChecks.push(k)} else {S.data.checks.push({date,slotId,memberId});S.data.delChecks=S.data.delChecks.filter(x=>x!==k)}
+  S.save(); render();
+}
+function markAll(date,slotId){
+  const sess=sessionsOn(date).find(s=>s.id===slotId);
+  S.data.members.filter(m=>memberMatchesSession(m,sess)).forEach(m=>{
+    if(!isChecked(date,slotId,m.id)){S.data.checks.push({date,slotId,memberId:m.id});const k=date+'|'+slotId+'|'+m.id;S.data.delChecks=S.data.delChecks.filter(x=>x!==k)}
+  });
+  S.save(); render();
+}
+function addExtra(){
+  const title=prompt('Extra edzés neve:','Extra')||'Extra';
+  const time=prompt('Idő (HH:MM):','18:00')||'18:00';
+  S.data.extras.push({id:S.uid(),date:viewDate,time,title,groups:[],beltFrom:'',beltTo:''});
+  S.save(); render();
+}
+
+/* ===== HAVI ===== */
+function renderStats(){
+  const members=S.data.members.filter(m=>m.active);
+  let h='<div class="date-nav"><button onclick="statsM--;if(statsM<1){statsM=12;statsY--}render()">‹</button><div class="center"><strong>'+statsY+'. '+MONTHS[statsM-1]+'</strong><span class="muted">Jelenlétek</span></div><button onclick="statsM++;if(statsM>12){statsM=1;statsY++}render()">›</button></div>';
+  if(!members.length) h+='<div class="empty">Nincs tag</div>';
+  else {
+    members.map(m=>({m,c:countMonth(m.id,statsY,statsM)})).sort((a,b)=>b.c-a.c||a.m.name.localeCompare(b.m.name,'hu')).forEach(({m,c})=>{
+      const cls=c>=8?'hi':c>=4?'mid':'lo';
+      h+='<button class="row card" style="margin-bottom:6px;border-radius:10px" onclick="editId=\''+m.id+'\';screen=\'member\';render()"><div class="avatar">'+m.name[0]+'</div><div style="flex:1"><div style="font-weight:500">'+m.name+'</div><div class="muted">'+beltHtml(m.belt)+' '+beltById(m.belt).name+'</div></div><span class="stat '+cls+'">'+c+'</span>×</button>';
+    });
+  }
+  document.getElementById('main').innerHTML=h;
+}
+
+/* ===== TAGOK ===== */
+function renderRoster(){
+  let list=S.data.members;
+  if(mFilter==='active') list=list.filter(m=>m.active);
+  if(mQuery) list=list.filter(m=>m.name.toLowerCase().includes(mQuery.toLowerCase()));
+  list=[...list].sort((a,b)=>a.name.localeCompare(b.name,'hu'));
+  let h='<div class="toolbar"><input style="flex:1;margin:0" placeholder="Keresés..." value="'+mQuery+'" oninput="mQuery=this.value;render()"/><button class="btn btn-primary btn-sm" onclick="editId=null;screen=\'member\';render()">+ Új tag</button></div>';
+  h+='<div class="chips"><button class="chip '+(mFilter==='active'?'on':'')+'" onclick="mFilter=\'active\';render()">Aktív</button><button class="chip '+(mFilter==='all'?'on':'')+'" onclick="mFilter=\'all\';render()">Mind</button></div>';
+  if(!list.length) h+='<div class="empty">Nincs tag. Adj hozzá, vagy töltsd be a JSON-t.</div>';
+  else list.forEach(m=>{
+    h+='<button class="row card" style="margin-bottom:6px;border-radius:10px" onclick="editId=\''+m.id+'\';screen=\'member\';render()"><div class="avatar">'+m.name[0]+'</div><div style="flex:1"><div style="font-weight:500">'+m.name+(!m.active?' <span class="muted">(inaktív)</span>':'')+'</div><div class="muted">'+beltHtml(m.belt)+' '+beltById(m.belt).name+' · '+groupLabel(m.group)+'</div></div><span class="muted">'+countMonth(m.id,statsY,statsM)+'×</span></button>';
+  });
+  document.getElementById('main').innerHTML=h;
+}
+
+/* ===== TAG SZERKESZTÉS + ELŐLÉPTETÉS ===== */
+function renderMemberEdit(){
+  const m=editId?S.data.members.find(x=>x.id===editId):null;
+  const nb=m?nextBelt(m.belt):null;
+  let h='<button class="back" onclick="screen=null;render()">← Vissza</button>';
+  h+='<div class="form">';
+  h+='<div class="field"><label>Név *</label><input id="fName" value="'+(m?m.name:'')+'"/></div>';
+  h+='<div class="field"><label>Övfokozat</label><select id="fBelt">'+BELTS.map(b=>'<option value="'+b.id+'" '+(m&&m.belt===b.id?'selected':'')+'>'+b.name+' ('+b.hint+')</option>').join('')+'</select></div>';
+  h+='<div class="field"><label>Csoport</label><select id="fGroup">'+GROUPS.map(g=>'<option value="'+g.id+'" '+(m&&m.group===g.id?'selected':'')+'>'+g.label+'</option>').join('')+'</select></div>';
+  h+='<div class="field"><label>Tagdíj (Ft)</label><input id="fFee" type="number" value="'+(m?m.fee:18000)+'"/></div>';
+  h+='<div class="field"><label>Telefon</label><input id="fPhone" value="'+(m?m.phone||'':'')+'"/></div>';
+  h+='<div class="field"><label>Gondviselő</label><input id="fGuard" value="'+(m?m.guardian||'':'')+'"/></div>';
+  h+='<div class="field"><label>Születési év</label><input id="fBirth" type="number" value="'+(m&&m.birthYear?m.birthYear:'')+'" placeholder="pl. 2012"/></div>';
+  h+='<div class="field"><label>Megjegyzés</label><input id="fNotes" value="'+(m?m.notes||'':'')+'"/></div>';
+  h+='<div class="form-actions"><button class="btn btn-primary" onclick="saveMember()">Mentés</button>';
+  if(m&&nb) h+='<button class="btn btn-sage" onclick="promoteMember()">Előléptetés → '+beltById(nb).name+'</button>';
+  h+='<button class="btn btn-outline" onclick="screen=null;render()">Mégse</button></div>';
+  if(m){
+    h+='<div style="margin-top:12px;display:flex;gap:8px">';
+    h+='<button class="btn btn-outline" style="flex:1" onclick="toggleActive()">'+(m.active?'Archiválás':'Visszaállítás')+'</button>';
+    h+='<button class="btn" style="flex:1;color:var(--cinnabar)" onclick="if(confirm(\'Végleg törlöd?\')){delMember()}">Törlés</button>';
+    h+='</div>';
+  }
+  if(m){const ps=S.data.payments.filter(p=>p.memberId===m.id).sort((a,b)=>b.ym.localeCompare(a.ym)||b.date.localeCompare(a.date)).slice(0,12);
+    h+='<div class="section" style="margin-top:14px"><h3>Befizetések</h3>'+(ps.length?ps.map(p=>'<div class="muted" style="padding:3px 0">'+p.ym+' · '+ft(p.amount)+' · '+p.date+'</div>').join(''):'<p class="muted">Még nincs.</p>')+'</div>'}
+  h+='</div>';
+  document.getElementById('main').innerHTML=h;
+}
+function saveMember(){
+  const name=document.getElementById('fName').value.trim();
+  if(!name) return alert('Név kötelező');
+  const data={
+    updatedAt:Date.now(),name,
+    belt:document.getElementById('fBelt').value,
+    group:document.getElementById('fGroup').value,
+    fee:Number(document.getElementById('fFee').value)||0,
+    phone:document.getElementById('fPhone').value.trim(),
+    guardian:document.getElementById('fGuard').value.trim(),
+    birthYear:Number(document.getElementById('fBirth').value)||0,
+    notes:document.getElementById('fNotes').value.trim(),
+  };
+  if(editId){
+    const m=S.data.members.find(x=>x.id===editId);
+    Object.assign(m,data);
+  } else {
+    S.data.members.push({id:S.uid(),...data,promotedOn:todayISO(),active:true});
+  }
+  S.save(); screen=null; render();
+}
+function promoteMember(){
+  const m=S.data.members.find(x=>x.id===editId);
+  const n=nextBelt(m.belt);
+  if(!n) return;
+  if(!confirm('Előléptetés: '+beltById(m.belt).name+' → '+beltById(n).name+'?')) return;
+  m.belt=n; m.promotedOn=todayISO(); m.updatedAt=Date.now();
+  S.save(); render();
+}
+function toggleActive(){
+  const m=S.data.members.find(x=>x.id===editId);
+  m.active=!m.active; m.updatedAt=Date.now(); S.save(); render();
+}
+function delMember(){
+  S.data.del.members.push(editId);
+  S.data.payments.filter(p=>p.memberId===editId).forEach(p=>S.data.del.payments.push(p.id));
+  S.data.checks.filter(c=>c.memberId===editId).forEach(c=>S.data.delChecks.push(c.date+'|'+c.slotId+'|'+c.memberId));
+  S.data.members=S.data.members.filter(m=>m.id!==editId);
+  S.data.checks=S.data.checks.filter(c=>c.memberId!==editId);
+  S.data.payments=S.data.payments.filter(p=>p.memberId!==editId);
+  S.save(); screen=null; render();
+}
+
+/* ===== BEÁLLÍTÁSOK + EDZÉSREND SZERKESZTÉS ===== */
+function renderSettings(){
+  let h='<div class="section"><h3>Klub</h3><input value="'+S.data.clubName+'" onchange="S.data.clubName=this.value;S.save();render()"/></div>';
+  h+='<div class="section"><h3>Heti edzésrend (szerkeszthető)</h3>';
+  const byDay={};
+  S.data.slots.forEach(s=>{if(!byDay[s.weekday])byDay[s.weekday]=[];byDay[s.weekday].push(s)});
+  [1,2,3,4,5,6,0].forEach(wd=>{
+    const list=byDay[wd]||[];
+    if(!list.length) return;
+    h+='<p style="font-weight:600;margin:10px 0 4px;font-size:.85rem">'+WEEKDAYS[wd]+'</p>';
+    list.sort((a,b)=>a.time.localeCompare(b.time)).forEach(sl=>{
+      let filter='';
+      if(sl.groups&&sl.groups.length) filter=sl.groups.map(groupLabel).join(', ');
+      if(sl.beltFrom||sl.beltTo) filter+=(filter?' · ':'')+(sl.beltFrom?beltById(sl.beltFrom).name:'…')+' – '+(sl.beltTo?beltById(sl.beltTo).name:'…');
+      if(!filter) filter='mindenki';
+      h+='<button class="row card" style="margin-bottom:6px;border-radius:10px" onclick="editSlotId=\''+sl.id+'\';screen=\'slot\';render()"><div style="flex:1;text-align:left"><div style="font-weight:500">'+sl.time+' · '+sl.title+'</div><div class="muted">'+filter+'</div></div><span class="muted">szerk.</span></button>';
+    });
+  });
+  h+='<button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="editSlotId=null;screen=\'slot\';render()">+ Új edzésidőpont</button></div>';
+
+  h+='<div class="section"><h3>Adatok</h3><p class="muted">'+S.data.members.length+' tag · '+S.data.checks.length+' jelenlét</p>';
+  h+='<button class="btn btn-outline" style="width:100%;margin-bottom:8px" onclick="exportData()">Mentés JSON-ba</button>';
+  h+='<button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="importData()">Taglista / mentés betöltése</button>';
+  h+='<button class="btn" style="width:100%;color:var(--cinnabar)" onclick="if(confirm(\'Minden törlése?\')){S.data=S.seed();S.save();render()}">Minden törlése</button></div>';
+  h+='<div class="section"><h3>Google Táblázat</h3><input id="syUrl" placeholder="Apps Script webalkalmazás URL" value="'+(SY.cfg.url||'')+'"/><input id="syTok" placeholder="Titkos kulcs" value="'+(SY.cfg.token||'')+'"/><button class="btn btn-primary" style="width:100%;margin-bottom:6px" onclick="saveSync()">Mentés és szinkron</button><p class="muted" id="syMsg">'+SY.msg+'</p></div>';
+  document.getElementById('main').innerHTML=h;
+}
+
+function renderSlotEdit(){
+  const s=editSlotId?S.data.slots.find(x=>x.id===editSlotId):null;
+  let h='<button class="back" onclick="screen=null;render()">← Vissza</button><div class="form">';
+  h+='<div class="field"><label>Megnevezés</label><input id="sTitle" value="'+(s?s.title:'')+'" placeholder="pl. Felnőtt, Ovis, 9–7. gup"/></div>';
+  h+='<div class="field"><label>Nap</label><select id="sDay">'+[1,2,3,4,5,6,0].map(d=>'<option value="'+d+'" '+(s&&s.weekday===d?'selected':'')+'>'+WEEKDAYS[d]+'</option>').join('')+'</select></div>';
+  h+='<div class="field"><label>Időpont</label><input id="sTime" type="time" value="'+(s?s.time:'18:00')+'"/></div>';
+  h+='<div class="field"><label>Csoport szűrő (üres = nem szűr csoportra)</label><select id="sGroup"><option value="">— nincs csoportszűrő —</option>'+GROUPS.map(g=>'<option value="'+g.id+'" '+(s&&s.groups&&s.groups[0]===g.id?'selected':'')+'>'+g.label+'</option>').join('')+'</select></div>';
+  h+='<div class="field"><label>Öv-től (üres = nincs alsó határ)</label><select id="sFrom"><option value="">—</option>'+BELTS.map(b=>'<option value="'+b.id+'" '+(s&&s.beltFrom===b.id?'selected':'')+'>'+b.name+'</option>').join('')+'</select></div>';
+  h+='<div class="field"><label>Öv-ig (üres = nincs felső határ)</label><select id="sTo"><option value="">—</option>'+BELTS.map(b=>'<option value="'+b.id+'" '+(s&&s.beltTo===b.id?'selected':'')+'>'+b.name+'</option>').join('')+'</select></div>';
+  h+='<p class="muted">A jelenléti listán csak azok a tagok jelennek meg, akik a csoport + öv tartományba esnek.</p>';
+  h+='<div class="form-actions"><button class="btn btn-primary" onclick="saveSlot()">Mentés</button><button class="btn btn-outline" onclick="screen=null;render()">Mégse</button>';
+  if(s) h+='<button class="btn" style="color:var(--cinnabar)" onclick="if(confirm(\'Törlöd?\')){S.data.slots=S.data.slots.filter(x=>x.id!==\''+s.id+'\');S.save();screen=null;render()}">Törlés</button>';
+  h+='</div></div>';
+  document.getElementById('main').innerHTML=h;
+}
+function saveSlot(){
+  const title=document.getElementById('sTitle').value.trim()||'Edzés';
+  const weekday=+document.getElementById('sDay').value;
+  const time=document.getElementById('sTime').value||'18:00';
+  const g=document.getElementById('sGroup').value;
+  const beltFrom=document.getElementById('sFrom').value;
+  const beltTo=document.getElementById('sTo').value;
+  const groups=g?[g]:[];
+  if(editSlotId){
+    const s=S.data.slots.find(x=>x.id===editSlotId);
+    Object.assign(s,{title,weekday,time,groups,beltFrom,beltTo});
+  } else {
+    S.data.slots.push({id:S.uid(),title,weekday,time,groups,beltFrom,beltTo});
+  }
+  S.save(); screen=null; render();
+}
+
+function exportData(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S.data,null,2)],{type:'application/json'}));
+  a.download='tigrisek-'+todayISO()+'.json'; a.click();
+}
+function importData(){
+  const i=document.createElement('input'); i.type='file'; i.accept='.json';
+  i.onchange=async()=>{
+    try{
+      const d=JSON.parse(await i.files[0].text());
+      if(d.members){
+        S.data.members=d.members;
+        if(d.clubName) S.data.clubName=d.clubName;
+        if(d.slots&&d.slots.length){S.data.slots=d.slots;S.data.mig1=false;ensureSlots()}
+        if(d.checks) S.data.checks=d.checks;
+        if(d.payments) S.data.payments=d.payments;
+        S.save(); alert(d.members.length+' tag betöltve'); render();
+      } else alert('Hibás fájl');
+    }catch(e){alert('Hiba: '+e.message)}
+  };
+  i.click();
+}
+
+/* ===== EXTRA (ENGEDÉLLYEL JÖVŐ) TAG ===== */
+let gDate=null,gSlot=null,gQ='';
+function openGuest(d,sl){gDate=d;gSlot=sl;gQ='';screen='guest';render()}
+function guestList(){
+  const sess=sessionsOn(gDate).find(s=>s.id===gSlot);
+  return S.data.members.filter(m=>m.active&&sess&&!memberMatchesSession(m,sess)&&!isChecked(gDate,gSlot,m.id)&&m.name.toLowerCase().includes(gQ.toLowerCase()))
+    .sort((a,b)=>a.name.localeCompare(b.name,'hu'))
+    .map(m=>'<button class="row card" style="margin-bottom:6px;border-radius:10px" onclick="addGuest(\''+m.id+'\')"><div class="avatar">'+m.name[0]+'</div><div style="flex:1"><div style="font-weight:500">'+m.name+'</div><div class="muted">'+beltHtml(m.belt)+' '+beltById(m.belt).name+' · '+groupLabel(m.group)+'</div></div></button>').join('')||'<div class="empty">Nincs találat</div>';
+}
+function renderGuest(){
+  const sess=sessionsOn(gDate).find(s=>s.id===gSlot)||{title:'',time:''};
+  document.getElementById('main').innerHTML='<button class="back" onclick="screen=null;render()">← Vissza</button><p class="muted" style="margin:0 0 8px">'+sess.title+' · '+sess.time+' – ki jön még, külön engedéllyel?</p><input placeholder="Keresés..." value="'+gQ+'" oninput="gQ=this.value;document.getElementById(\'gList\').innerHTML=guestList()"/><div id="gList">'+guestList()+'</div>';
+}
+function addGuest(mid){
+  S.data.checks.push({date:gDate,slotId:gSlot,memberId:mid});
+  const k=gDate+'|'+gSlot+'|'+mid;S.data.delChecks=S.data.delChecks.filter(x=>x!==k);
+  S.save();screen=null;render();
+}
+function ensureSlots(){
+  const d=S.data;if(d.mig1) return;
+  [2,4].forEach(wd=>{if(!d.slots.some(s=>s.weekday===wd&&s.time==='16:30'&&s.title==='Ovisedzés-Kondor'))d.slots.push({id:'kondor'+wd,weekday:wd,time:'16:30',title:'Ovisedzés-Kondor',groups:['ovis','gyerek'],beltFrom:'',beltTo:'w'})});
+  d.mig1=true;
+}
+
+/* ===== VISSZAVONÁS ===== */
+let toastT=null;
+function toast(msg,fn){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));background:#16130f;color:#f6f1e8;padding:10px 14px;border-radius:999px;font-size:.84rem;z-index:50;display:flex;gap:12px;align-items:center;white-space:nowrap';document.body.appendChild(t)}
+  t.innerHTML=msg+' <button id="toastBtn" style="background:none;border:none;color:#f6c9bb;font-weight:600;font-size:.84rem">Visszavonás</button>';
+  t.style.display='flex';document.getElementById('toastBtn').onclick=()=>{t.style.display='none';fn()};
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display='none'},7000);
+}
+function removePay(id){S.data.del.payments.push(id);S.data.payments=S.data.payments.filter(p=>p.id!==id);S.save();render()}
+function undoLast(mid){
+  const ps=S.data.payments.filter(p=>p.memberId===mid&&p.ym===feeYM()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  if(ps[0]&&confirm('Visszavonod a legutóbbi befizetést ('+ft(ps[0].amount)+')?')) removePay(ps[0].id);
+}
+function setFee(v){
+  const m=S.data.members.find(x=>x.id===payMid);
+  m.fee=Number(v)||0;m.updatedAt=Date.now();S.save();render();
+}
+
+/* ===== TAGDÍJ ===== */
+let feeY=new Date().getFullYear(),feeM=new Date().getMonth()+1,feeF='all',payMid=null,payId=null;
+const ft=n=>Number(n||0).toLocaleString('hu-HU')+' Ft';
+const feeYM=()=>feeY+'-'+String(feeM).padStart(2,'0');
+const paidOf=(mid,y)=>S.data.payments.filter(p=>p.memberId===mid&&p.ym===y).reduce((a,p)=>a+(+p.amount||0),0);
+function renderFees(){
+  const y=feeYM();
+  const all=S.data.members.filter(m=>m.active).sort((a,b)=>a.name.localeCompare(b.name,'hu')).map(m=>({m,paid:paidOf(m.id,y)}));
+  const exp=all.reduce((a,r)=>a+r.m.fee,0),got=all.reduce((a,r)=>a+r.paid,0),owe=all.filter(r=>r.paid<r.m.fee).length;
+  const list=all.filter(r=>feeF==='all'||(feeF==='owe'?r.paid<r.m.fee:r.paid>=r.m.fee));
+  let h='<div class="date-nav"><button onclick="feeM--;if(feeM<1){feeM=12;feeY--}render()">‹</button><div class="center"><strong>'+feeY+'. '+MONTHS[feeM-1]+'</strong><span class="muted">Tagdíj</span></div><button onclick="feeM++;if(feeM>12){feeM=1;feeY++}render()">›</button></div>';
+  h+='<div class="card" style="padding:10px 12px"><strong>'+ft(got)+'</strong> <span class="muted">/ '+ft(exp)+' · '+owe+' hátralékos</span></div>';
+  h+='<div class="chips">'+[['all','Mind'],['owe','Hátralékos'],['ok','Fizetett']].map(c=>'<button class="chip '+(feeF===c[0]?'on':'')+'" onclick="feeF=\''+c[0]+'\';render()">'+c[1]+'</button>').join('')+'</div>';
+  if(!list.length) h+='<div class="empty">Nincs találat</div>';
+  list.forEach(({m,paid})=>{
+    const ok=paid>=m.fee;
+    h+='<div class="row card" style="margin-bottom:6px;border-radius:10px"><div style="flex:1;min-width:0" onclick="openPay(\''+m.id+'\')"><div style="font-weight:500">'+m.name+'</div><div class="muted">'+ft(paid)+' / '+ft(m.fee)+'</div></div>'+(ok?'<button class="check on" onclick="undoLast(\''+m.id+'\')">✓</button>':'<button class="btn btn-sm btn-sage" onclick="quickPay(\''+m.id+'\')">Kifizette</button>')+'</div>';
+  });
+  document.getElementById('main').innerHTML=h;
+}
+function openPay(id){payMid=id;payId=null;screen='pay';render()}
+function quickPay(mid){
+  const m=S.data.members.find(x=>x.id===mid);
+  const id=S.uid(),amt=m.fee-paidOf(mid,feeYM());
+  S.data.payments.push({id,memberId:mid,ym:feeYM(),amount:amt,date:todayISO(),note:'',updatedAt:Date.now()});
+  S.save();render();toast(m.name+': '+ft(amt)+' rögzítve',()=>removePay(id));
+}
+function renderPay(){
+  const m=S.data.members.find(x=>x.id===payMid),y=feeYM();
+  const ps=S.data.payments.filter(p=>p.memberId===payMid&&p.ym===y).sort((a,b)=>a.date.localeCompare(b.date));
+  const cur=payId?S.data.payments.find(p=>p.id===payId):null;
+  const due=Math.max(0,m.fee-paidOf(payMid,y));
+  let h='<button class="back" onclick="screen=null;render()">← Vissza</button><div class="form"><div style="font-weight:600">'+m.name+'</div><div class="muted" style="margin-bottom:10px">'+feeY+'. '+MONTHS[feeM-1]+' · tagdíj '+ft(m.fee)+' · befizetve '+ft(paidOf(payMid,y))+'</div>';
+  h+='<div class="field"><label>Havi tagdíj ennek a tagnak (Ft)</label><input type="number" value="'+m.fee+'" onchange="setFee(this.value)"/></div>';
+  ps.forEach(p=>{h+='<button class="row" onclick="payId=\''+p.id+'\';render()"><div style="flex:1"><b>'+ft(p.amount)+'</b> <span class="muted">'+p.date+(p.note?' · '+p.note:'')+'</span></div><span class="muted">szerk.</span></button>'});
+  h+='<div style="margin-top:10px;font-size:.8rem;font-weight:600">'+(cur?'Befizetés szerkesztése':'Új befizetés')+'</div>';
+  h+='<div class="field"><label>Összeg (Ft)</label><input id="pAmt" type="number" value="'+(cur?cur.amount:(due||m.fee))+'"/></div>';
+  h+='<div class="field"><label>Hónap</label><input id="pYm" type="month" value="'+(cur?cur.ym:y)+'"/></div>';
+  h+='<div class="field"><label>Dátum</label><input id="pDate" type="date" value="'+(cur?cur.date:todayISO())+'"/></div>';
+  h+='<div class="field"><label>Megjegyzés</label><input id="pNote" value="'+(cur?cur.note||'':'')+'"/></div>';
+  h+='<div class="form-actions"><button class="btn btn-primary" onclick="savePay()">Mentés</button>';
+  if(cur) h+='<button class="btn btn-outline" onclick="payId=null;render()">Új</button><button class="btn" style="color:var(--cinnabar)" onclick="delPay()">Törlés</button>';
+  h+='</div></div>';
+  document.getElementById('main').innerHTML=h;
+}
+function savePay(){
+  const amount=Number(document.getElementById('pAmt').value);
+  if(!amount) return alert('Add meg az összeget');
+  const o={memberId:payMid,ym:document.getElementById('pYm').value||feeYM(),amount,date:document.getElementById('pDate').value||todayISO(),note:document.getElementById('pNote').value.trim(),updatedAt:Date.now()};
+  if(payId) Object.assign(S.data.payments.find(p=>p.id===payId),o); else S.data.payments.push({id:S.uid(),...o});
+  payId=null;S.save();render();
+}
+function delPay(){
+  if(!confirm('Törlöd ezt a befizetést?')) return;
+  S.data.del.payments.push(payId);S.data.payments=S.data.payments.filter(p=>p.id!==payId);
+  payId=null;S.save();render();
+}
+
+/* ===== GOOGLE TÁBLÁZAT SZINKRON ===== */
+const SY={cfg:JSON.parse(localStorage.getItem('tigrisek-sync')||'{}'),t:null,busy:false,msg:''};
+const ck=c=>c.date+'|'+c.slotId+'|'+c.memberId;
+function syncSoon(){clearTimeout(SY.t);if(SY.cfg.url)SY.t=setTimeout(syncNow,3000)}
+function stat(){
+  const p=document.querySelector('header p');if(p)p.textContent='Edzői napló'+(SY.cfg.url&&SY.msg?' · '+SY.msg:'');
+  const e=document.getElementById('syMsg');if(e)e.textContent=SY.msg;
+}
+function mergeById(loc,srv,gone){
+  const mp=new Map(loc.map(x=>[x.id,x]));
+  (srv||[]).forEach(s=>{const l=mp.get(s.id);if(!l||(+s.updatedAt||0)>(+l.updatedAt||0))mp.set(s.id,s)});
+  gone.forEach(id=>mp.delete(id));return[...mp.values()];
+}
+function saveSync(){
+  SY.cfg={url:document.getElementById('syUrl').value.trim(),token:document.getElementById('syTok').value.trim()};
+  localStorage.setItem('tigrisek-sync',JSON.stringify(SY.cfg));syncNow();
+}
+async function syncNow(){
+  if(!SY.cfg.url||SY.busy) return;
+  SY.busy=true;SY.msg='szinkron…';stat();
+  const d=S.data,sentDel=new Set(d.delChecks);
+  try{
+    const r=await fetch(SY.cfg.url,{method:'POST',body:JSON.stringify({token:SY.cfg.token,members:d.members,payments:d.payments,checks:d.checks,del:d.del,delChecks:d.delChecks})});
+    const j=await r.json();if(j.error) throw new Error(j.error);
+    const gone=new Set([...j.gone.members,...j.gone.payments]);
+    const sm=d.del.members.length,sp=d.del.payments.length;
+    d.members=mergeById(d.members,j.members,gone);d.payments=mergeById(d.payments,j.payments,gone);
+    d.del.members=d.del.members.slice(sm);d.del.payments=d.del.payments.slice(sp);
+    d.delChecks=d.delChecks.filter(k=>!sentDel.has(k));
+    const ids=new Set(d.members.map(m=>m.id)),mp=new Map();
+    j.checks.concat(d.checks).forEach(c=>mp.set(ck(c),c));
+    d.delChecks.forEach(k=>mp.delete(k));
+    d.checks=[...mp.values()].filter(c=>ids.has(c.memberId));
+    localStorage.setItem('tigrisek-v3',JSON.stringify(d));
+    SY.msg='szinkronizálva '+new Date().toTimeString().slice(0,5);
+    if(!screen&&document.activeElement.tagName!=='INPUT') render();
+  }catch(e){SY.msg=navigator.onLine?'hiba: '+e.message:'offline – később szinkronizál'}
+  SY.busy=false;stat();
+}
+addEventListener('online',syncNow);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+
+document.querySelectorAll('#nav button').forEach(b=>{
+  b.onclick=()=>{tab=b.dataset.tab;screen=null;render()};
+});
+render();
+syncNow();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
